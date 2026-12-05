@@ -1,7 +1,7 @@
 # Current state of Marga
 
 Status: inventory completed 2026-11-21 against the local checkout.
-Repo: `~/codebox/marga`. Integration boundary: `services/marga/`.
+Repo: `~/codebox/claritypath/marg`. Integration boundary: `services/marga/`.
 
 This document satisfies the first Milestone 0 deliverable required by §27 of the
 architecture specification. It describes the code as it exists on disk, not as
@@ -112,4 +112,4 @@ model`, `tenant`, `context profile`, `trace_id`, OpenTelemetry or OpenLIT):
 3. The Anthropic compatibility surface is extra scope not required by kartā's
    §5.9; keep it working, but do not let it drive gateway policy design.
 4. No gateway changes are made from this repository. Changes belong in
-   `~/codebox/marga` and require the maintainer's decision on its dirty tree.
+   `~/codebox/claritypath/marg` and require the maintainer's decision on its dirty tree.

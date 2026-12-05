@@ -1,7 +1,7 @@
 """Command-line client for the kartā control plane.
 
 The CLI is an API client only; it contains no agent implementation and never
-connects to Pi, Marga, PostgreSQL or Redis directly.
+connects to Pi, Marg, PostgreSQL or Redis directly.
 """
 
 from __future__ import annotations

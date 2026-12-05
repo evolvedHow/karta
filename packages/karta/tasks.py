@@ -303,9 +303,9 @@ class TaskService:
                 prompt=task["prompt"],
                 workspace_path=task["workspace_path"],
                 profile=profile.definition(),
-                marga_base_url=self.settings.marga_base_url,
+                marg_base_url=self.settings.marg_base_url,
                 model=profile.model_policy.strong,
-                api_key=self.settings.marga_api_key,
+                api_key=self.settings.marg_api_key,
                 correlation_id=correlation_id,
                 limits={
                     "max_iterations": profile.limits.max_iterations,

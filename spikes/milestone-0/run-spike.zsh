@@ -7,10 +7,10 @@ ROOT=${0:A:h}
 ARTIFACTS="$ROOT/artifacts"
 RECEIVER_PID=""
 MOCK_PID=""
-MARGA_PID=""
+MARG_PID=""
 
 cleanup() {
-  for pid in "$MARGA_PID" "$MOCK_PID" "$RECEIVER_PID"; do
+  for pid in "$MARG_PID" "$MOCK_PID" "$RECEIVER_PID"; do
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
@@ -55,12 +55,12 @@ PYTHON="$ROOT/.venv/bin/python"
 RECEIVER_PID=$!
 "$PYTHON" mock_provider.py --captured-headers "$ARTIFACTS/mock-headers.jsonl" >"$ARTIFACTS/mock-provider.log" 2>&1 &
 MOCK_PID=$!
-"$PYTHON" instrumented_marga.py --captured-headers "$ARTIFACTS/marga-headers.jsonl" >"$ARTIFACTS/marga.log" 2>&1 &
-MARGA_PID=$!
+"$PYTHON" instrumented_marg.py --captured-headers "$ARTIFACTS/marg-headers.jsonl" >"$ARTIFACTS/marg.log" 2>&1 &
+MARG_PID=$!
 
 wait_for_http "http://127.0.0.1:4318/health" "OTLP receiver"
 wait_for_http "http://127.0.0.1:8091/health" "Mock provider"
-wait_for_http "http://127.0.0.1:8011/health" "Marga"
+wait_for_http "http://127.0.0.1:8011/health" "Marg"
 
 cd "$ROOT/pi-runtime"
 npm run --silent run

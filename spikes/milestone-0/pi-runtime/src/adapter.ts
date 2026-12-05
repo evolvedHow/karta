@@ -65,7 +65,7 @@ export interface SpikeUsage {
   totalTokens: number;
 }
 
-/** Result of one Pi task execution through Marga. */
+/** Result of one Pi task execution through Marg. */
 export interface SpikeTaskResult {
   /** Final assistant text. */
   text: string;
@@ -175,7 +175,7 @@ function textDeltaCount(event: AgentEvent): number {
  * Minimal Pi runtime adapter used by the Milestone 0 compatibility spike.
  *
  * It maps the platform task contract onto the real pinned Pi loop and injects
- * a W3C trace context into every model request sent to Marga.
+ * a W3C trace context into every model request sent to Marg.
  */
 export class KartaSpikeRuntime {
   /** Validated spike configuration. */
@@ -191,7 +191,7 @@ export class KartaSpikeRuntime {
   }
 
   /**
-   * Build the OpenAI-compatible Pi model pointing at Marga.
+   * Build the OpenAI-compatible Pi model pointing at Marg.
    *
    * @param headers - Trace propagation headers injected into model requests.
    * @returns Pi model descriptor.
@@ -201,8 +201,8 @@ export class KartaSpikeRuntime {
       id: this.config.modelId,
       name: "karta-spike-model",
       api: "openai-completions",
-      provider: "marga",
-      baseUrl: this.config.margaBaseUrl.replace(/\/+$/, ""),
+      provider: "marg",
+      baseUrl: this.config.margBaseUrl.replace(/\/+$/, ""),
       reasoning: false,
       input: ["text"],
       contextWindow: 8192,
@@ -251,7 +251,7 @@ export class KartaSpikeRuntime {
   }
 
   /**
-   * Execute one task through Pi and Marga.
+   * Execute one task through Pi and Marg.
    *
    * @param task - User prompt for the agent.
    * @returns Structured result with streaming, tool and trace evidence.

@@ -15,8 +15,8 @@ class Settings:
     Attributes:
         database_url: SQLAlchemy-compatible database URL.
         redis_url: Redis URL used by the task queue.
-        marga_base_url: OpenAI-compatible base URL of the external Marga service.
-        marga_api_key: Internal credential used by the runtime when calling Marga.
+        marg_base_url: OpenAI-compatible base URL of the external Marg service.
+        marg_api_key: Internal credential used by the runtime when calling Marg.
         runtime_url: Base URL of the Pi runtime service.
         internal_token: Shared secret for control-plane to runtime calls.
         api_token: Shared local-mode API token; required for the API process.
@@ -30,8 +30,8 @@ class Settings:
 
     database_url: str
     redis_url: str
-    marga_base_url: str
-    marga_api_key: str
+    marg_base_url: str
+    marg_api_key: str
     runtime_url: str
     internal_token: str
     api_token: str
@@ -67,8 +67,14 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             "sqlite:///" + str(Path.home() / ".local/share/karta/karta.db"),
         ),
         "redis_url": source.get("KARTA_REDIS_URL", "redis://127.0.0.1:56379/0"),
-        "marga_base_url": source.get("KARTA_MARGA_URL", "http://127.0.0.1:8010/v1"),
-        "marga_api_key": source.get("KARTA_MARGA_API_KEY", ""),
+        "marg_base_url": (
+            source.get("KARTA_MARG_URL")
+            or source.get("KARTA_MARGA_URL")  # former name
+            or "http://127.0.0.1:8010/v1"
+        ),
+        "marg_api_key": (
+            source.get("KARTA_MARG_API_KEY") or source.get("KARTA_MARGA_API_KEY", "")  # former name
+        ),
         "runtime_url": source.get("KARTA_RUNTIME_URL", "http://127.0.0.1:8101"),
         "internal_token": source.get("KARTA_INTERNAL_TOKEN", ""),
         "api_token": source.get("KARTA_API_TOKEN", ""),
@@ -83,7 +89,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
             "KARTA_PROFILES_ROOT", str(Path(__file__).resolve().parents[2] / "agent-profiles")
         ),
     }
-    for key in ("database_url", "redis_url", "marga_base_url", "runtime_url", "tenant_id"):
+    for key in ("database_url", "redis_url", "marg_base_url", "runtime_url", "tenant_id"):
         if not values[key].strip():
             raise ValueError(f"{key} must not be blank")
     if values["queue_backend"] not in {"memory", "redis"}:
@@ -91,8 +97,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     return Settings(
         database_url=values["database_url"],
         redis_url=values["redis_url"],
-        marga_base_url=values["marga_base_url"].rstrip("/"),
-        marga_api_key=values["marga_api_key"],
+        marg_base_url=values["marg_base_url"].rstrip("/"),
+        marg_api_key=values["marg_api_key"],
         runtime_url=values["runtime_url"].rstrip("/"),
         internal_token=values["internal_token"],
         api_token=values["api_token"],

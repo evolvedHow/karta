@@ -6,7 +6,7 @@ Status: **complete**, pending the maintainer inputs listed under Known gaps.
 
 From §24–§25 of the adopted specification: a monorepo with a local Compose
 profile, PostgreSQL with migrations, Redis, a FastAPI health/auth skeleton, a
-Pi runtime adapter, Marga as the policy gateway, one provider path and one
+Pi runtime adapter, Marg as the policy gateway, one provider path and one
 basic coding profile. Exit criteria: a CLI/API request runs a coding task
 against a local test repository.
 
@@ -51,7 +51,7 @@ ss -tlnp | awk 'NR>1 {print $4}' | grep '^0\.0\.0\.0:'
   tenant A's project, and cannot see tenant A's pinned profile.
 - TypeScript: **11 passed** (`apps/runtime/test`). Includes contract validation,
   workspace-traversal rejection, internal-token auth, and a real Pi agent loop
-  that executes a `write_file` tool call against a mock Marga SSE endpoint.
+  that executes a `write_file` tool call against a mock Marg SSE endpoint.
 - Ruff: all checks passed. TypeScript `tsc --noEmit` and `tsc -p
   tsconfig.build.json` both clean.
 - Compose configuration validates for the base and local overlay.
@@ -87,10 +87,10 @@ Modified: `.env.example`, `.gitignore`, `README.md`, `THIRD_PARTY_NOTICES.md`,
 
 ## Known gaps
 
-- Marga is imported as an external baseline (ADR-002). The local checkout has
+- Marg is imported as an external baseline (ADR-002). The local checkout has
   uncommitted work and was not touched. The `strong` / `economical-coding`
-  aliases in the coding profile are resolved by Marga in Milestone 2; this
-  milestone used a mock Marga that echoes the requested model, so real alias
+  aliases in the coding profile are resolved by Marg in Milestone 2; this
+  milestone used a mock Marg that echoes the requested model, so real alias
   resolution is not yet proven end to end.
 - Local mode uses one bearer token and one tenant. Full OIDC, per-user tenants
   and PostgreSQL row-level security belong to Milestone 7. The single-tenant
@@ -112,4 +112,4 @@ Modified: `.env.example`, `.gitignore`, `README.md`, `THIRD_PARTY_NOTICES.md`,
 Milestone 2 — context and bangtag handling, including profile resolution and
 the documented event consumer that derives the schema-1 record. Do not start
 it until the maintainer supplies the authoritative margAI/bangtag source and
-confirms Marga alias resolution for `strong` and `economical-coding`.
+confirms Marg alias resolution for `strong` and `economical-coding`.

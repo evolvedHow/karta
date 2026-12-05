@@ -5,17 +5,17 @@ evolves. It is not a complete software bill of materials; exact resolved
 versions are recorded in the committed `uv.lock`, `apps/runtime/package-lock.json`
 and `docs/architecture/dependency-pins.md`.
 
-## Marga
+## Marg
 
-- Project: marga — https://github.com/evolvedHow/marga
-- Local checkout: `~/codebox/marga`, package version `0.2.0`
+- Project: marg — https://github.com/evolvedHow/marg
+- Local checkout: `~/codebox/claritypath/marg`, package version `0.2.0`
 - Licence: Apache License 2.0
-- Notice: "marga — Copyright 2026 Vish Ganapathy. This product includes software
+- Notice: "marg — Copyright 2026 Vish Ganapathy. This product includes software
   developed by Vish Ganapathy."
 
-Marga is a separately versioned upstream. kartā does not copy it into this
+Marg is a separately versioned upstream. kartā does not copy it into this
 repository. The Milestone 0 spike imports it read-only from its existing
-checkout; no Marga source file was modified. If gateway code is modified as
+checkout; no Marg source file was modified. If gateway code is modified as
 part of kartā, the modified files must be identified here and the upstream
 licence and notice preserved.
 
@@ -66,5 +66,5 @@ until its pinned version has been resolved in the committed lockfile.
 
 - React, Vite, Tailwind CSS and other frontend dependencies
 - OpenTelemetry SDK packages and OpenLIT instrumentation (Milestone 5)
-- LiteLLM is not a kartā dependency. Any LiteLLM use belongs to Marga and is
+- LiteLLM is not a kartā dependency. Any LiteLLM use belongs to Marg and is
   recorded in that repository's notices, not here. See ADR-003.

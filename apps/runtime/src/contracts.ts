@@ -50,7 +50,7 @@ export interface ExecutionRequest {
   prompt: string;
   workspace_path: string;
   profile: ProfileDefinition;
-  marga_base_url: string;
+  marg_base_url: string;
   model: string;
   api_key: string;
   correlation_id: string;
@@ -175,7 +175,11 @@ export function parseExecutionRequest(value: unknown): ExecutionRequest {
     prompt: requiredString(value, "prompt"),
     workspace_path: requiredString(value, "workspace_path"),
     profile,
-    marga_base_url: requiredString(value, "marga_base_url"),
+    // Accept the pre-rename field name from older API workers.
+    marg_base_url: requiredString(
+      value,
+      "marg_base_url" in value ? "marg_base_url" : "marga_base_url",
+    ),
     model: requiredString(value, "model"),
     api_key: typeof value["api_key"] === "string" ? value["api_key"] : "",
     correlation_id: requiredString(value, "correlation_id"),

@@ -4,7 +4,7 @@
 white-label agent platform for coding, research, automation, data analysis and
 orchestration.
 
-Pi executes. Marga supplies context, policy and model routing. OpenLIT observes.
+Pi executes. Marg supplies context, policy and model routing. OpenLIT observes.
 The control plane governs identity, tasks, permissions, budgets and tenants.
 
 **Status: Milestone 1 complete.** The Python control plane, TypeScript Pi
@@ -76,7 +76,7 @@ uv run karta project create test-repo --workspace /path/to/local/repo
 uv run karta task run "Add a note to the repository" --project test-repo --json
 ```
 
-The API binds `127.0.0.1:8100`, the runtime `127.0.0.1:8101`. Marga is a
+The API binds `127.0.0.1:8100`, the runtime `127.0.0.1:8101`. Marg is a
 separately versioned external service and is not started by this Compose
 profile; kartā calls its OpenAI-compatible endpoint only.
 
@@ -92,9 +92,9 @@ uv run python tests/e2e/verify_milestone_1.py
 spec: a CLI/API request runs a coding task against a local test repository.
 The CLI creates a durable task, a worker sends it to the TypeScript Pi runtime
 over the documented HTTP contract, Pi calls workspace-scoped tools through
-Marga, and ordered events plus the final result are persisted tenant-scoped.
+Marg, and ordered events plus the final result are persisted tenant-scoped.
 The verification above exercises the real API, CLI and Pi runtime with a mock
-Marga; see `docs/development/milestone-1.md` for results and known gaps.
+Marg; see `docs/development/milestone-1.md` for results and known gaps.
 
 Do not begin the web UI, full tenancy, sandbox or billing work ahead of their
 milestones. Remaining maintainer inputs are tracked in
@@ -102,7 +102,7 @@ milestones. Remaining maintainer inputs are tracked in
 
 ## Related repositories
 
-- `~/codebox/marga` — the gateway. Separately versioned. Has uncommitted local
+- `~/codebox/claritypath/marg` — the gateway. Separately versioned. Has uncommitted local
   work; do not modify without explicit instruction.
-- `~/codebox/sutracoder` — frozen at tag `sutracoder-v1-final`. Reference only;
+- `~/codebox/claritypath/sutracoder` — frozen at tag `sutracoder-v1-final`. Reference only;
   it is not shipped and receives no further changes.

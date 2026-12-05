@@ -105,7 +105,7 @@ export function safeErrorMessage(error: unknown): string {
  */
 export class KartaRuntimeAdapter {
   /**
-   * Build the OpenAI-compatible Pi model descriptor pointing at Marga.
+   * Build the OpenAI-compatible Pi model descriptor pointing at Marg.
    *
    * @param request - Validated execution request.
    * @param headers - Propagation headers injected into model requests.
@@ -116,8 +116,8 @@ export class KartaRuntimeAdapter {
       id: request.model,
       name: "karta-runtime-model",
       api: "openai-completions",
-      provider: "marga",
-      baseUrl: request.marga_base_url,
+      provider: "marg",
+      baseUrl: request.marg_base_url,
       reasoning: false,
       input: ["text"],
       contextWindow: 8192,
@@ -128,7 +128,7 @@ export class KartaRuntimeAdapter {
   }
 
   /**
-   * Execute one task through Pi and Marga.
+   * Execute one task through Pi and Marg.
    *
    * @param request - Validated execution contract.
    * @returns Normalized execution result with ordered events and usage.

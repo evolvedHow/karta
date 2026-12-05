@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic OpenAI-compatible Marga stand-in for Milestone 1 E2E checks.
+"""Deterministic OpenAI-compatible Marg stand-in for Milestone 1 E2E checks.
 
 It mirrors the Milestone 0 wire format but asks for ``write_file`` so the
 verification script can prove a coding task changed a local test repository.
@@ -17,13 +17,13 @@ from fastapi.responses import StreamingResponse
 
 
 def create_app() -> FastAPI:
-    """Build the mock Marga application.
+    """Build the mock Marg application.
 
     Returns:
         FastAPI app with ``POST /v1/chat/completions`` and ``GET /health``.
 
     """
-    app = FastAPI(title="karta-e2e-mock-marga", version="0.1.0")
+    app = FastAPI(title="karta-e2e-mock-marg", version="0.1.0")
 
     @app.get("/health")
     async def health() -> dict[str, str]:
@@ -127,7 +127,7 @@ async def _stream(
 
 
 def main() -> None:
-    """Start the mock Marga server."""
+    """Start the mock Marg server."""
     import uvicorn
 
     parser = argparse.ArgumentParser(description=__doc__)

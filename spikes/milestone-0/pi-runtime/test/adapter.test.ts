@@ -6,7 +6,7 @@ import { loadConfig } from "../src/config.js";
 
 test("loadConfig reads environment values and rejects blanks", () => {
   const config = loadConfig({
-    KARTA_SPIKE_MARGA_URL: "http://127.0.0.1:8011/v1",
+    KARTA_SPIKE_MARG_URL: "http://127.0.0.1:8011/v1",
     KARTA_SPIKE_MODEL: "mock-tool",
     KARTA_SPIKE_API_KEY: "spike-placeholder",
     KARTA_SPIKE_TENANT_ID: "tenant-a",

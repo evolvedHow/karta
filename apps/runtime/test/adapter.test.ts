@@ -47,14 +47,14 @@ function frame(payload: Record<string, unknown>): string {
 }
 
 /**
- * Start a deterministic OpenAI-compatible mock Marga endpoint.
+ * Start a deterministic OpenAI-compatible mock Marg endpoint.
  *
  * The first completion requests a `write_file` tool call; the second returns
  * a streamed final answer. This mirrors the Milestone 0 wire format.
  *
  * @returns Listening server.
  */
-async function startMockMarga(): Promise<Server> {
+async function startMockMarg(): Promise<Server> {
   const server = createServer((request, response) => {
     void (async () => {
       const chunks: Buffer[] = [];
@@ -114,9 +114,9 @@ async function startMockMarga(): Promise<Server> {
   return server;
 }
 
-test("Pi adapter executes a workspace tool call through mock Marga", async () => {
+test("Pi adapter executes a workspace tool call through mock Marg", async () => {
   const workspace = await mkdtemp(path.join(tmpdir(), "karta-adapter-"));
-  const server = await startMockMarga();
+  const server = await startMockMarg();
   const port = (server.address() as AddressInfo).port;
   const limits = { max_iterations: 10, max_tool_calls: 10, max_execution_minutes: 5 };
   const request: ExecutionRequest = {
@@ -133,7 +133,7 @@ test("Pi adapter executes a workspace tool call through mock Marga", async () =>
       model_policy: { strong: "strong" },
       limits,
     },
-    marga_base_url: `http://127.0.0.1:${port}/v1`,
+    marg_base_url: `http://127.0.0.1:${port}/v1`,
     model: "strong",
     api_key: "placeholder",
     correlation_id: "corr-1",

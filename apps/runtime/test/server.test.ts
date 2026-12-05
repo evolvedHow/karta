@@ -9,7 +9,7 @@ const CONFIG = {
   host: "127.0.0.1",
   port: 0,
   internalToken: "test-internal-token",
-  margaBaseUrl: "http://127.0.0.1:8010/v1",
+  margBaseUrl: "http://127.0.0.1:8010/v1",
 };
 
 test("tokenMatches rejects missing, wrong and empty tokens", () => {

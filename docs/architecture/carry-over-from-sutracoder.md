@@ -5,7 +5,7 @@ is ported into kartā.** This document records behaviours, safety rules and test
 scenarios worth re-expressing in the new architecture. It is a specification of
 intent, not an inventory of reusable source.
 
-The frozen repository is at `~/codebox/sutracoder`. Its spec of record is
+The frozen repository is at `~/codebox/claritypath/sutracoder`. Its spec of record is
 `requirements/initial_prompt.md`.
 
 ## Behaviours worth preserving

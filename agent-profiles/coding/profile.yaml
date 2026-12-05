@@ -3,7 +3,7 @@ version: 1.0.0
 display_name: Basic coding agent
 description: >
   Milestone 1 coding profile. Executes workspace-scoped file reads and writes
-  through the Pi runtime and Marga. Terminal, git and network tools are added
+  through the Pi runtime and Marg. Terminal, git and network tools are added
   in later milestones with a sandbox manager.
 runtime:
   engine: pi

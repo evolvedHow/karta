@@ -1,8 +1,8 @@
 /** Environment-driven configuration for the Milestone 0 Pi runtime spike. */
 export interface RuntimeConfig {
-  /** Base URL of the Marga OpenAI-compatible surface. */
-  readonly margaBaseUrl: string;
-  /** Model identifier Marga should route. */
+  /** Base URL of the Marg OpenAI-compatible surface. */
+  readonly margBaseUrl: string;
+  /** Model identifier Marg should route. */
   readonly modelId: string;
   /** Placeholder API key accepted by the loopback gateway. */
   readonly apiKey: string;
@@ -18,7 +18,7 @@ export interface RuntimeConfig {
 
 /** Default values used when the corresponding environment variable is unset. */
 const DEFAULTS: RuntimeConfig = {
-  margaBaseUrl: "http://127.0.0.1:8011/v1",
+  margBaseUrl: "http://127.0.0.1:8011/v1",
   modelId: "mock-tool",
   apiKey: "spike-placeholder",
   tenantId: "spike-tenant",
@@ -36,7 +36,7 @@ const DEFAULTS: RuntimeConfig = {
  */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   const values: RuntimeConfig = {
-    margaBaseUrl: env.KARTA_SPIKE_MARGA_URL ?? DEFAULTS.margaBaseUrl,
+    margBaseUrl: env.KARTA_SPIKE_MARG_URL ?? DEFAULTS.margBaseUrl,
     modelId: env.KARTA_SPIKE_MODEL ?? DEFAULTS.modelId,
     apiKey: env.KARTA_SPIKE_API_KEY ?? DEFAULTS.apiKey,
     tenantId: env.KARTA_SPIKE_TENANT_ID ?? DEFAULTS.tenantId,

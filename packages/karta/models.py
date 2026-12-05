@@ -114,7 +114,7 @@ class ExecutionRequest(BaseModel):
     prompt: str
     workspace_path: str
     profile: dict[str, Any]
-    marga_base_url: str
+    marg_base_url: str
     model: str
     api_key: str = Field(repr=False)
     correlation_id: str

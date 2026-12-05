@@ -5,7 +5,7 @@ Status: Accepted after the Milestone 0 compatibility spike.
 ## Context
 
 The architecture specification places Marga between the runtime and model
-providers. The local checkout at `~/codebox/marga` is separately versioned,
+providers. The local checkout at `~/codebox/claritypath/marg` is separately versioned,
 Apache-2.0, and has uncommitted work. Kartā must not fork it silently or edit
 that tree without instruction.
 

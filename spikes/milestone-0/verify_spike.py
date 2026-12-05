@@ -2,8 +2,8 @@
 """Verify Milestone 0 spike artifacts against the exit criteria.
 
 The script checks that Pi executed a tool, observed streaming updates, and that
-the same W3C trace id appears in the runtime span, the Marga span and the
-headers Marga sent to the backend.
+the same W3C trace id appears in the runtime span, the Marg span and the
+headers Marg sent to the backend.
 """
 
 from __future__ import annotations
@@ -89,28 +89,28 @@ def verify(artifact_dir: Path) -> dict[str, Any]:
     """
     result = _read_json(artifact_dir / "pi-result.json")
     spans = _read_jsonl(artifact_dir / "spans.jsonl")
-    marga_headers = _read_jsonl(artifact_dir / "marga-headers.jsonl")
+    marg_headers = _read_jsonl(artifact_dir / "marg-headers.jsonl")
     mock_headers = _read_jsonl(artifact_dir / "mock-headers.jsonl")
 
     runtime_spans = [span for span in spans if span.get("service_name") == "karta-runtime-spike"]
-    marga_spans = [span for span in spans if span.get("service_name") == "karta-marga-spike"]
+    marg_spans = [span for span in spans if span.get("service_name") == "karta-marg-spike"]
     assert runtime_spans, "OpenLIT did not export any runtime span"
-    assert marga_spans, "OpenLIT did not export any Marga span"
+    assert marg_spans, "OpenLIT did not export any Marg span"
 
     runtime_trace_ids = {span["trace_id"] for span in runtime_spans}
-    marga_trace_ids = {span["trace_id"] for span in marga_spans}
-    shared = runtime_trace_ids & marga_trace_ids
+    marg_trace_ids = {span["trace_id"] for span in marg_spans}
+    shared = runtime_trace_ids & marg_trace_ids
     assert shared, (
-        "No shared trace id between runtime and Marga spans: "
-        f"{runtime_trace_ids} vs {marga_trace_ids}"
+        "No shared trace id between runtime and Marg spans: "
+        f"{runtime_trace_ids} vs {marg_trace_ids}"
     )
     trace_id = sorted(shared)[0]
 
-    assert _trace_ids_from_headers(marga_headers) == {trace_id}, (
-        "Marga did not receive the runtime's traceparent unchanged"
+    assert _trace_ids_from_headers(marg_headers) == {trace_id}, (
+        "Marg did not receive the runtime's traceparent unchanged"
     )
     assert _trace_ids_from_headers(mock_headers) == {trace_id}, (
-        "Marga did not propagate the trace context to its backend"
+        "Marg did not propagate the trace context to its backend"
     )
 
     assert "4" in str(result.get("text", "")), f"Final answer missing: {result.get('text')!r}"
@@ -124,7 +124,7 @@ def verify(artifact_dir: Path) -> dict[str, Any]:
         "status": "pass",
         "trace_id": trace_id,
         "runtime_span_count": len(runtime_spans),
-        "marga_span_count": len(marga_spans),
+        "marg_span_count": len(marg_spans),
         "streaming_delta_count": result["streamingDeltaCount"],
         "executed_tools": result["executedTools"],
         "final_text": result["text"],

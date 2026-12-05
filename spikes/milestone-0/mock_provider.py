@@ -4,8 +4,8 @@
 The local llama.cpp model available on this machine does not reliably emit
 tool calls. This stub stands in for a hosted provider and returns one ``add``
 tool call followed by a final answer, using the same OpenAI wire format that
-Marga forwards. It also records the incoming W3C ``traceparent`` header so the
-verification script can prove propagation through Marga.
+Marg forwards. It also records the incoming W3C ``traceparent`` header so the
+verification script can prove propagation through Marg.
 """
 
 from __future__ import annotations

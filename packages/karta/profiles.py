@@ -22,7 +22,7 @@ class ProfileLimits(BaseModel):
 
 
 class ModelPolicy(BaseModel):
-    """Marga model aliases referenced by a profile."""
+    """Marg model aliases referenced by a profile."""
 
     strong: str = Field(min_length=1)
     economical_coding: str | None = None

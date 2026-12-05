@@ -154,13 +154,13 @@ def test_verify_spike_accepts_correlated_artifacts(tmp_path: Any) -> None:
         "attributes": {},
         "scope": "openlit",
     }
-    gateway = {**runtime, "service_name": "karta-marga-spike", "span_id": "b" * 16}
+    gateway = {**runtime, "service_name": "karta-marg-spike", "span_id": "b" * 16}
     (tmp_path / "spans.jsonl").write_text(
         "\n".join(json.dumps(record) for record in (runtime, gateway)) + "\n",
         encoding="utf-8",
     )
     traceparent = f"00-{trace_id}-{'a' * 16}-01"
-    for name in ("marga-headers.jsonl", "mock-headers.jsonl"):
+    for name in ("marg-headers.jsonl", "mock-headers.jsonl"):
         (tmp_path / name).write_text(
             json.dumps({"traceparent": traceparent}) + "\n",
             encoding="utf-8",

@@ -20,12 +20,12 @@ edit is made here first and then propagated into the specification.
 | Machine identifiers | ASCII `karta` for repo, binary, module, config, data dir, env prefix and vault context |
 | Fate of sutracoder | Frozen at `sutracoder-v1-final`, reference only, never shipped, no further changes |
 | Recursive-learn contract | Ported as a downstream event consumer, not as an in-platform JSONL emitter (ADR-012) |
-| New repository | `~/codebox/karta`, initialised on `main`, no code yet |
+| New repository | `~/codebox/claritypath/karta`, initialised on `main`, no code yet |
 | Scope now | Scaffold and Milestone 0 documentation only |
 
 ## Deliberately not decided yet
 
 The following remain open and are tracked in `docs/architecture/open-questions.md`:
-the kartā source licence, whether the local Marga checkout or the public slim
+the kartā source licence, whether the local Marg checkout or the public slim
 `main` is the gateway baseline, the original margAI/bangtag source artifact,
 pinned Pi SDK and OpenLIT versions, and whether LiteLLM is needed at all.

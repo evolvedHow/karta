@@ -4,7 +4,7 @@
 A CLI request runs a coding task against a local test repository. The script
 starts three loopback-only processes with deterministic settings:
 
-1. a mock Marga exposing the OpenAI-compatible wire format,
+1. a mock Marg exposing the OpenAI-compatible wire format,
 2. the real TypeScript Pi runtime, and
 3. the real FastAPI control plane with an embedded worker.
 
@@ -178,8 +178,8 @@ def main() -> int:
             "KARTA_QUEUE_BACKEND": "memory",
             "KARTA_EMBED_WORKER": "1",
             "KARTA_DATABASE_URL": f"sqlite:///{temporary / 'karta.db'}",
-            "KARTA_MARGA_URL": f"http://127.0.0.1:{MOCK_PORT}/v1",
-            "KARTA_MARGA_API_KEY": "mock-provider-key",
+            "KARTA_MARG_URL": f"http://127.0.0.1:{MOCK_PORT}/v1",
+            "KARTA_MARG_API_KEY": "mock-provider-key",
             "KARTA_RUNTIME_URL": f"http://127.0.0.1:{RUNTIME_PORT}",
             "KARTA_API_URL": f"http://127.0.0.1:{API_PORT}",
             "KARTA_PROJECTS_ROOT": str(temporary / "projects"),
@@ -193,8 +193,8 @@ def main() -> int:
     try:
         processes.append(
             ManagedProcess(
-                "marga",
-                [sys.executable, "tests/e2e/mock_marga.py", "--port", str(MOCK_PORT)],
+                "marg",
+                [sys.executable, "tests/e2e/mock_marg.py", "--port", str(MOCK_PORT)],
                 base_env,
                 REPO_ROOT,
             )

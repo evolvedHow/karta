@@ -47,7 +47,7 @@ SDK versions are different and are pinned separately.
 The spike imports the existing local Marga tree read-only. It does not edit,
 reset or commit that tree.
 
-- Path: `~/codebox/marga`
+- Path: `~/codebox/claritypath/marg`
 - Branch: `main`
 - HEAD: `21f305b Phase 6 final: Ruth memory update + dependency fix`
 - Version: `0.2.0`

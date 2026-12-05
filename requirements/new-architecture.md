@@ -8,7 +8,7 @@ orchestration.\
 **Deployment targets:** Local Docker deployment and remote server
 deployment.\
 **Agent runtime:** Pi (TypeScript SDK).\
-**LLM gateway:** Marga (existing project, evolved as the platform's
+**LLM gateway:** Marg (existing project, evolved as the platform's
 context, policy and model gateway).\
 **Observability:** OpenLIT, with OpenTelemetry-compatible
 instrumentation.\
@@ -35,10 +35,10 @@ This specification establishes the following decisions.
   Agent engine                        Pi SDK, isolated behind an internal
                                       runtime adapter
 
-  LLM gateway                         Marga, evolved from the existing
-                                      `evolvedHow/marga` project
+  LLM gateway                         Marg, evolved from the existing
+                                      `evolvedHow/marg` project
 
-  Provider compatibility              Marga direct adapters first;
+  Provider compatibility              Marg direct adapters first;
                                       optional LiteLLM backend/adapter
                                       where it reduces maintenance
 
@@ -76,19 +76,19 @@ This specification establishes the following decisions.
 ### 1.1 Core architectural principle
 
 **Own the product-specific control plane, agent profiles, context/policy
-intelligence, Marga enhancements, tenant management and user experience.
+intelligence, Marg enhancements, tenant management and user experience.
 Reuse Pi for agent execution, OpenLIT for observability, and mature
 infrastructure for persistence, queues and sandboxing.**
 
 Do not build a new general-purpose agent loop, tracing platform,
 database, queue or container runtime.
 
-### 1.2 Marga decision
+### 1.2 Marg decision
 
-Keep Marga. Do not replace it with a generic proxy.
+Keep Marg. Do not replace it with a generic proxy.
 
 The current public `main` branch of
-`https://github.com/evolvedHow/marga` is a deliberately slim
+`https://github.com/evolvedHow/marg` is a deliberately slim
 Python/FastAPI proxy. Its README says that bangtag parsing, virtual
 models, the larger configuration system, diagnostics, packs/extensions
 and billing/telemetry were removed from the fuller margAI
@@ -113,17 +113,17 @@ license and attribution notices, identify modified files, and maintain a
 third-party notices/SBOM process. Confirm rights to all code and
 contributions before commercial redistribution.
 
-**Marga's role in Agent OS:** context, policy and model gateway. It
+**Marg's role in Agent OS:** context, policy and model gateway. It
 resolves bangtags and context profiles, transforms prompts, applies
 model policy, selects a route, enforces budgets and calls a provider
 adapter. It exposes an OpenAI-compatible API so Pi and other clients can
 use it.
 
 **LiteLLM's role, if used:** optional provider compatibility/routing
-backend. Do not let Marga and LiteLLM independently make conflicting
-model-selection decisions. Marga remains the policy authority. LiteLLM
+backend. Do not let Marg and LiteLLM independently make conflicting
+model-selection decisions. Marg remains the policy authority. LiteLLM
 may handle provider protocol differences, provider fallback or model API
-compatibility behind a Marga adapter. Keep a direct-provider path to
+compatibility behind a Marg adapter. Keep a direct-provider path to
 avoid making LiteLLM mandatory.
 
 ------------------------------------------------------------------------
@@ -159,7 +159,7 @@ model policies and resource limits.
 -   Optional WebSocket only for genuinely bidirectional features.
 
 All interfaces call the same API and authorization layer. The browser
-and CLI must not call Pi, Marga, PostgreSQL or Redis directly.
+and CLI must not call Pi, Marg, PostgreSQL or Redis directly.
 
 ### 2.3 Explicit non-goals for the first release
 
@@ -171,7 +171,7 @@ and CLI must not call Pi, Marga, PostgreSQL or Redis directly.
 -   A new vector database.
 -   A general-purpose workflow engine before workflow complexity
     requires one.
--   Reimplementation of provider APIs already supported by Marga or an
+-   Reimplementation of provider APIs already supported by Marg or an
     optional gateway adapter.
 
 ------------------------------------------------------------------------
@@ -202,7 +202,7 @@ flowchart TB
     TOOLS[Tool Registry and Broker]
   end
 
-  subgraph Gateway["Marga Gateway"]
+  subgraph Gateway["Marg Gateway"]
     BANG[Bangtag Parser and Context Resolver]
     POLICY[Prompt and Model Policy]
     ROUTER[Model Selection and Budget]
@@ -268,7 +268,7 @@ flowchart TB
     approvals, policies, profiles, quotas and billing entitlements.
 3.  **Agent platform:** Pi adapter, orchestration, context retrieval,
     tool registry and memory.
-4.  **Gateway:** Marga context infusion, bangtags, model routing,
+4.  **Gateway:** Marg context infusion, bangtags, model routing,
     provider abstraction and budgets.
 5.  **Execution:** isolated Docker workspaces, Git worktrees, browser,
     Python, data tools and MCP.
@@ -284,7 +284,7 @@ Start with a small number of deployable processes:
 -   `runtime`: TypeScript service hosting Pi SDK.
 -   `worker`: background task and scheduler worker; can initially share
     Python code with API.
--   `marga`: Python FastAPI gateway.
+-   `marg`: Python FastAPI gateway.
 -   `postgres`: durable relational database.
 -   `redis`: queue and cache.
 -   `openlit`: observability UI/collector deployment according to the
@@ -316,10 +316,10 @@ requirements justify extraction.
   Agent runtime           Pi SDK, TypeScript      Dedicated runtime
                                                   process
 
-  Gateway                 Marga, Python, FastAPI, OpenAI-compatible API
+  Gateway                 Marg, Python, FastAPI, OpenAI-compatible API
                           httpx                   
 
-  Observability           OpenLIT + OpenTelemetry Instrument Pi, Marga,
+  Observability           OpenLIT + OpenTelemetry Instrument Pi, Marg,
                                                   API and workers
 
   Database                PostgreSQL              Authoritative
@@ -356,7 +356,7 @@ tests.
 
 ### 4.1 Language boundary
 
--   Python owns control plane, Marga, orchestration services, scheduling
+-   Python owns control plane, Marg, orchestration services, scheduling
     and data utilities.
 -   TypeScript owns Pi runtime and runtime-specific adapters.
 -   React/TypeScript owns the UI and CLI.
@@ -365,14 +365,14 @@ tests.
 
 ------------------------------------------------------------------------
 
-## 5. Marga gateway specification
+## 5. Marg gateway specification
 
-Marga is a core differentiator and must be treated as a first-class
+Marg is a core differentiator and must be treated as a first-class
 product component.
 
 ### 5.1 Responsibilities
 
-Marga owns:
+Marg owns:
 
 -   OpenAI-compatible request/response interface.
 -   Provider and model catalog.
@@ -388,7 +388,7 @@ Marga owns:
 -   Gateway authentication and tenant context.
 -   Optional response post-processing.
 
-Marga does **not** own:
+Marg does **not** own:
 
 -   User login and interactive identity.
 -   Organization membership and role administration.
@@ -398,7 +398,7 @@ Marga does **not** own:
 -   Authoritative subscription billing.
 -   Long-term agent session persistence.
 
-Marga receives a signed/internal tenant and task context from the
+Marg receives a signed/internal tenant and task context from the
 control plane. It must not trust arbitrary tenant IDs supplied by an
 untrusted client.
 
@@ -443,7 +443,7 @@ Illustrative syntax:
 ```
 
 The final syntax must be documented and backward-compatible with any
-existing Marga syntax that the maintainer confirms should be retained.
+existing Marg syntax that the maintainer confirms should be retained.
 
 Requirements:
 
@@ -471,7 +471,7 @@ Example request:
 Compare the 2022 and 2024 district outcomes and identify the largest shifts.
 ```
 
-Marga resolves `election.research` to an authorized, versioned context
+Marg resolves `election.research` to an authorized, versioned context
 package and injects only the context needed for this request.
 
 ### 5.4 Context profiles
@@ -653,7 +653,7 @@ POST /v1/responses
 Do not claim support for an API shape until it is implemented and
 tested.
 
-### 5.10 Marga security
+### 5.10 Marg security
 
 -   Require authentication for non-local deployments.
 -   Use separate internal service credentials and tenant-scoped client
@@ -702,7 +702,7 @@ version and have integration tests.
 
 -   Load agent profile and immutable version.
 -   Load tenant policy and task constraints.
--   Configure Pi model/provider endpoint to use Marga.
+-   Configure Pi model/provider endpoint to use Marg.
 -   Load authorized tool definitions.
 -   Build task context through the Context Engine.
 -   Execute the Pi agent loop.
@@ -714,7 +714,7 @@ version and have integration tests.
 
 ### 6.3 Runtime/provider connection
 
-Pi should normally send model requests to Marga through a supported
+Pi should normally send model requests to Marg through a supported
 custom model/provider configuration or a custom Pi model adapter.
 Validate tool calling, streaming, structured output, usage reporting and
 model metadata with the actual Pi SDK version.
@@ -833,7 +833,7 @@ output:
   include_summary: true
 ```
 
-The `strong` and `economical-coding` names are Marga virtual model
+The `strong` and `economical-coding` names are Marg virtual model
 aliases.
 
 ### 7.3 Profile rules
@@ -887,7 +887,7 @@ flowchart TD
   H -->|No| J[Remove low relevance items]
   J --> K[Summarize or compact]
   K --> G
-  I --> L[Marga]
+  I --> L[Marg]
 ```
 
 ### 8.3 Coding context
@@ -981,7 +981,7 @@ application database or billing source of truth.
 ### 9.1 Instrumentation targets
 
 -   Pi runtime: agent/session spans, model calls, tool execution.
--   Marga: request pipeline, bangtag resolution, routing, provider call
+-   Marg: request pipeline, bangtag resolution, routing, provider call
     and usage.
 -   FastAPI: HTTP requests, database and queue operations.
 -   Background workers: task lifecycle and retries.
@@ -995,7 +995,7 @@ Every task has a `trace_id`/correlation ID propagated across:
 -   FastAPI task creation.
 -   Queue job.
 -   Pi runtime.
--   Marga request.
+-   Marg request.
 -   Provider request.
 -   Tool calls.
 -   Result persistence.
@@ -1637,7 +1637,7 @@ arbitrary browser-supplied tenant slug for authorization.
 -   Web UI.
 -   FastAPI.
 -   Pi runtime.
--   Marga.
+-   Marg.
 -   PostgreSQL.
 -   Redis.
 -   Optional Ollama.
@@ -1655,7 +1655,7 @@ requirements and that local inference may be slower.
 -   Web UI.
 -   API.
 -   Runtime worker(s).
--   Marga.
+-   Marg.
 -   PostgreSQL.
 -   Redis.
 -   OpenLIT/collector.
@@ -1775,7 +1775,7 @@ Each task may define:
 -   Maximum child agents.
 -   Maximum aggregate child budget.
 
-The control plane enforces task limits independently of Marga/provider
+The control plane enforces task limits independently of Marg/provider
 limits. Provider-side limits are additional protection, not the sole
 enforcement mechanism.
 
@@ -1873,8 +1873,8 @@ and explicit opt-in for prompt content diagnostics.
 
 ### 23.2 Integration tests
 
--   Pi → Marga → mock provider.
--   Pi tool calling through Marga.
+-   Pi → Marg → mock provider.
+-   Pi tool calling through Marg.
 -   Streaming and non-streaming parity.
 -   Provider fallback.
 -   Ollama local provider.
@@ -1928,7 +1928,7 @@ agent-os/
     cli/
     worker/
   services/
-    marga/
+    marg/
   packages/
     shared-types/
     api-client/
@@ -1981,7 +1981,7 @@ agent-os/
   THIRD_PARTY_NOTICES.md
 ```
 
-Marga may initially remain a separately versioned package/repository or
+Marg may initially remain a separately versioned package/repository or
 be included as a pinned Git submodule/subtree. Choose one approach and
 document how changes are synchronized. Do not fork silently or lose
 upstream history.
@@ -1995,17 +1995,17 @@ before proceeding.
 
 ### Milestone 0 --- Repository and compatibility spike
 
--   Inspect current Marga repository and identify current
+-   Inspect current Marg repository and identify current
     branch/version.
 -   Inventory any fuller margAI/bangtag implementation and confirm which
     features should be restored.
 -   Pin Pi SDK version.
--   Prove Pi can call Marga with tool calling and streaming.
--   Prove Marga can route to one hosted provider and Ollama.
+-   Prove Pi can call Marg with tool calling and streaming.
+-   Prove Marg can route to one hosted provider and Ollama.
 -   Prove OpenLIT receives correlated traces.
 -   Record protocol gaps and compatibility decisions.
 
-**Exit criteria:** an end-to-end minimal Pi → Marga → model call works,
+**Exit criteria:** an end-to-end minimal Pi → Marg → model call works,
 with streaming, tool calling and trace correlation demonstrated.
 
 ### Milestone 1 --- Foundation
@@ -2016,14 +2016,14 @@ with streaming, tool calling and trace correlation demonstrated.
 -   Redis.
 -   FastAPI health/auth skeleton.
 -   Pi runtime adapter.
--   Marga service.
+-   Marg service.
 -   One provider.
 -   Basic coding agent profile.
 
 **Exit criteria:** a CLI/API request runs a coding task against a local
 test repository.
 
-### Milestone 2 --- Marga core
+### Milestone 2 --- Marg core
 
 -   Bangtag parser.
 -   Context profile resolver.
@@ -2072,7 +2072,7 @@ requests approval before a remote push.
 -   Context budgeting.
 -   Compaction.
 -   Tool-output filtering.
--   OpenLIT instrumentation across runtime, Marga and API.
+-   OpenLIT instrumentation across runtime, Marg and API.
 -   Token/cost dashboard.
 
 **Exit criteria:** token usage can be attributed to a task and context
@@ -2126,8 +2126,8 @@ The first usable release is complete when:
 
 1.  Local Docker Compose installation works from a clean machine.
 2.  User can configure a local or hosted model provider.
-3.  Pi executes a coding task through Marga.
-4.  Marga supports OpenAI-compatible streaming and non-streaming
+3.  Pi executes a coding task through Marg.
+4.  Marg supports OpenAI-compatible streaming and non-streaming
     requests.
 5.  Bangtags resolve authorized context profiles.
 6.  Virtual models resolve to configured providers/models.
@@ -2150,14 +2150,14 @@ rules:
 
 1.  **Do not implement the entire platform in one pass.** Work milestone
     by milestone.
-2.  Begin by inspecting the existing Marga repository and documenting
+2.  Begin by inspecting the existing Marg repository and documenting
     its actual code, license, tests, current feature set and missing
     features.
 3.  Do not assume the removed bangtag or virtual-model implementation
-    exists in the current lightweight Marga branch. Ask for or locate
+    exists in the current lightweight Marg branch. Ask for or locate
     the original source before attempting to restore it. If unavailable,
     implement the documented behavior with tests.
-4.  Do not replace Marga with LiteLLM. Integrate LiteLLM only as an
+4.  Do not replace Marg with LiteLLM. Integrate LiteLLM only as an
     optional provider adapter/backend after proving a need.
 5.  Do not invent Pi SDK method signatures. Inspect the pinned SDK
     version and write an adapter with integration tests.
@@ -2188,7 +2188,7 @@ Start with **Milestone 0 only**.
 
 Produce:
 
--   `docs/architecture/current-state-marga.md`
+-   `docs/architecture/current-state-marg.md`
 -   `docs/architecture/pi-compatibility-spike.md`
 -   `docs/architecture/openlit-instrumentation-spike.md`
 -   A minimal end-to-end proof of concept.
@@ -2205,7 +2205,7 @@ compatibility spike is complete.
 Create an ADR for each significant decision:
 
 -   ADR-001: Pi SDK integration boundary.
--   ADR-002: Marga as context/policy/model gateway.
+-   ADR-002: Marg as context/policy/model gateway.
 -   ADR-003: Optional LiteLLM adapter and routing ownership.
 -   ADR-004: OpenLIT and OpenTelemetry instrumentation.
 -   ADR-005: Python control plane / TypeScript runtime split.
@@ -2219,7 +2219,7 @@ Create an ADR for each significant decision:
 
 ## 29. Reference repositories and documentation
 
--   Marga: https://github.com/evolvedHow/marga
+-   Marg: https://github.com/evolvedHow/marg
 -   Pi: https://github.com/badlogic/pi-mono
 -   OpenLIT: https://github.com/openlit/openlit
 -   OpenLIT documentation: https://docs.openlit.io/
@@ -2232,7 +2232,7 @@ Create an ADR for each significant decision:
 -   OpenTelemetry: https://opentelemetry.io/docs/
 
 **Final principle:** Agent OS should be a platform, not a hardcoded
-collection of agents. Pi executes; Marga supplies context, policy and
+collection of agents. Pi executes; Marg supplies context, policy and
 model routing; OpenLIT observes; the control plane governs identity,
 tasks, permissions, budgets and tenants. The platform owns the contracts
 that make these components replaceable.

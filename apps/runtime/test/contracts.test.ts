@@ -19,7 +19,7 @@ function validBody(): Record<string, unknown> {
       model_policy: { strong: "strong" },
       limits: { max_iterations: 5, max_tool_calls: 5, max_execution_minutes: 5 },
     },
-    marga_base_url: "http://127.0.0.1:8010/v1",
+    marg_base_url: "http://127.0.0.1:8010/v1",
     model: "strong",
     api_key: "internal-placeholder",
     correlation_id: "corr-1",

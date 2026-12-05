@@ -6,7 +6,7 @@ work. The remaining items require a maintainer decision that must not be guessed
 | # | Question | Status | Blocks | Owner |
 |---:|---|---|---|---|
 | 1 | Which licence applies to kartā itself? | **Resolved:** MIT. See `LICENSE`. | Distribution, §24 | Maintainer |
-| 2 | Is the local dirty `~/codebox/marga` checkout the authoritative gateway baseline, or the public slim `main` described in §1.2? | Open | Gateway design, Milestone 2 | Maintainer |
+| 2 | Is the local dirty `~/codebox/claritypath/marg` checkout the authoritative gateway baseline, or the public slim `main` described in §1.2? | Open | Gateway design, Milestone 2 | Maintainer |
 | 3 | What should happen to the uncommitted `Dockerfile`, `docker-compose.yml`, `marga/models.py`, `marga/proxy.py` and untracked `marga.toml` in that checkout? | Open | Gateway design | Maintainer |
 | 4 | Where is the original margAI/bangtag source, and which syntax should be retained for backward compatibility (§5.3, §27)? | Partially resolved: bangtag deferred by maintainer; original source still missing | Milestone 2 | Maintainer |
 | 5 | Which Pi SDK version and repository commit is pinned? | **Resolved:** see `docs/architecture/dependency-pins.md`. | Milestone 0 | Maintainer |

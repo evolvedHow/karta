@@ -94,11 +94,11 @@ This endpoint is not exposed to tenants. It requires
 | `POST` | `/v1/execute` | Execute one task with the pinned Pi SDK. |
 
 `ExecutionRequest` fields: `task_id`, `tenant_id`, `session_id`, `prompt`,
-`workspace_path`, `profile`, `marga_base_url`, `model`, `api_key`,
+`workspace_path`, `profile`, `marg_base_url`, `model`, `api_key`,
 `correlation_id`, `limits`. `ExecutionResult` fields: `task_id`, `status`,
 `final_text`, `stop_reason`, `events`, `usage`, `error`. The full schema is
 implemented in `packages/karta/models.py` and
 `apps/runtime/src/contracts.ts`; tests on both sides validate it.
 
-Marga's own OpenAI-compatible surface is documented in its repository. kartā
+Marg's own OpenAI-compatible surface is documented in its repository. kartā
 does not reimplement or proxy provider policy.

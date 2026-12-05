@@ -47,18 +47,18 @@
 
 ## External repository boundaries
 
-- **Marga** lives at `~/codebox/marga` and is separately versioned. The local
+- **Marg** lives at `~/codebox/claritypath/marg` and is separately versioned. The local
   checkout is on `main` at `Phase 6 final` and currently has uncommitted changes
-  plus an untracked `marga.toml`. Never modify, reset or commit that tree without
+  plus an untracked `marg.toml`. Never modify, reset or commit that tree without
   explicit instruction. Changes to gateway behaviour must be designed with its
   upstream history preserved, not silently forked.
-- Marga is Apache-2.0 with a `NOTICE` file. Preserve licence and attribution
+- Marg is Apache-2.0 with a `NOTICE` file. Preserve licence and attribution
   notices, identify modified files and maintain `THIRD_PARTY_NOTICES.md`.
-- **sutracoder** at `~/codebox/sutracoder`, tag `sutracoder-v1-final`, is a frozen
+- **sutracoder** at `~/codebox/claritypath/sutracoder`, tag `sutracoder-v1-final`, is a frozen
   reference. It is not shipped and receives no changes. Design knowledge is
   ported through `docs/architecture/carry-over-from-sutracoder.md`, not by
   reusing its Go packages.
-- LiteLLM is optional and only behind a Marga adapter. Marga remains the policy
+- LiteLLM is optional and only behind a Marg adapter. Marg remains the policy
   authority; do not let two components make conflicting model decisions.
 
 ## Secrets

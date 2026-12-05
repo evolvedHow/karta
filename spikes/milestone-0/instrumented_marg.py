@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Run the existing Marga tree read-only with OpenLIT instrumentation.
+"""Run the existing Marg tree read-only with OpenLIT instrumentation.
 
-The local ``~/codebox/marga`` checkout is deliberately not modified. This
+The local ``~/codebox/claritypath/marg`` checkout is deliberately not modified. This
 launcher imports it from an explicit path, builds a small loopback-only proxy
 with a real llama.cpp backend and the deterministic tool-call mock provider,
 and exports OpenTelemetry spans to the spike's OTLP receiver.
@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any, Awaitable, Callable, Mapping
 
 import openlit
@@ -20,7 +21,12 @@ import uvicorn
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8011
-DEFAULT_MARGA_PATH = "/home/vgana/codebox/marga"
+# Sibling checkout: <codebox>/claritypath/marg. Override with MARG_PATH.
+DEFAULT_MARG_PATH = (
+    os.environ.get("MARG_PATH")
+    or os.environ.get("MARGA_PATH")  # former name
+    or str(Path(__file__).resolve().parents[3] / "marg")
+)
 LLAMA_MODEL = "Hermes-3-Llama-3.1-8B.Q4_K_M"
 
 
@@ -75,26 +81,26 @@ def _header_capture_middleware(
     return wrapped
 
 
-def create_app(marga_path: str, captured_headers: str) -> Any:
-    """Build the instrumented Marga application.
+def create_app(marg_path: str, captured_headers: str) -> Any:
+    """Build the instrumented Marg application.
 
     Args:
-        marga_path: Filesystem path to the read-only Marga checkout.
+        marg_path: Filesystem path to the read-only Marg checkout.
         captured_headers: JSON-lines path for incoming trace headers.
 
     Returns:
         FastAPI application served by the spike launcher.
 
     Raises:
-        ImportError: When Marga cannot be imported from ``marga_path``.
+        ImportError: When Marg cannot be imported from ``marg_path``.
 
     """
-    if marga_path not in sys.path:
-        sys.path.insert(0, marga_path)
+    if marg_path not in sys.path:
+        sys.path.insert(0, marg_path)
     try:
-        from marga import Proxy
+        from marg import Proxy
     except ImportError as exc:  # pragma: no cover - environment guard
-        raise ImportError(f"Cannot import Marga from {marga_path}") from exc
+        raise ImportError(f"Cannot import Marg from {marg_path}") from exc
 
     backends: dict[str, dict[str, Any]] = {
         "llama": {
@@ -106,7 +112,7 @@ def create_app(marga_path: str, captured_headers: str) -> Any:
             "models": ["mock-tool"],
         },
     }
-    proxy = Proxy(backends=backends, name="karta-marga-spike", vault_context="karta")
+    proxy = Proxy(backends=backends, name="karta-marg-spike", vault_context="karta")
     # Pin the spike to the deterministic tool-call backend. The local llama.cpp
     # model does not reliably emit tool calls, and LeastUsed would otherwise
     # select it for the default route.
@@ -119,22 +125,22 @@ def parse_args() -> argparse.Namespace:
     """Parse launcher command-line options.
 
     Returns:
-        Parsed arguments containing host, port, Marga path and capture path.
+        Parsed arguments containing host, port, Marg path and capture path.
 
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
-    parser.add_argument("--marga-path", default=DEFAULT_MARGA_PATH)
-    parser.add_argument("--captured-headers", default="artifacts/marga-headers.jsonl")
+    parser.add_argument("--marg-path", default=DEFAULT_MARG_PATH)
+    parser.add_argument("--captured-headers", default="artifacts/marg-headers.jsonl")
     return parser.parse_args()
 
 
 def main() -> None:
-    """Initialize OpenLIT and serve the instrumented Marga application."""
+    """Initialize OpenLIT and serve the instrumented Marg application."""
     args = parse_args()
     openlit.init(
-        application_name="karta-marga-spike",
+        application_name="karta-marg-spike",
         environment="spike",
         otlp_endpoint=os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:4318"),
         disable_batch=True,
@@ -142,7 +148,7 @@ def main() -> None:
         disable_events=True,
     )
     uvicorn.run(
-        create_app(args.marga_path, args.captured_headers),
+        create_app(args.marg_path, args.captured_headers),
         host=args.host,
         port=args.port,
         log_level="warning",

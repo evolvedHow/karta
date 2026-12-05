@@ -1,6 +1,6 @@
 name: karta
 
-# Local foundation profile. All services bind 127.0.0.1 only. Marga is a
+# Local foundation profile. All services bind 127.0.0.1 only. Marg is a
 # separately versioned service (ADR-002) and is not started or modified here.
 services:
   postgres:
@@ -59,7 +59,7 @@ services:
     environment:
       KARTA_INTERNAL_TOKEN: ${KARTA_INTERNAL_TOKEN:?KARTA_INTERNAL_TOKEN must be set in .env}
       KARTA_RUNTIME_PORT: "8101"
-      KARTA_MARGA_URL: ${KARTA_MARGA_URL:-http://127.0.0.1:8010/v1}
+      KARTA_MARG_URL: ${KARTA_MARG_URL:-${KARTA_MARGA_URL:-http://127.0.0.1:8010/v1}}
     depends_on:
       postgres:
         condition: service_healthy
@@ -77,7 +77,7 @@ services:
     environment:
       KARTA_DATABASE_URL: postgresql+psycopg://karta:${KARTA_POSTGRES_PASSWORD:?KARTA_POSTGRES_PASSWORD must be set in .env}@127.0.0.1:55432/karta
       KARTA_REDIS_URL: redis://127.0.0.1:56379/0
-      KARTA_MARGA_URL: ${KARTA_MARGA_URL:-http://127.0.0.1:8010/v1}
+      KARTA_MARG_URL: ${KARTA_MARG_URL:-${KARTA_MARGA_URL:-http://127.0.0.1:8010/v1}}
       KARTA_RUNTIME_URL: http://127.0.0.1:8101
       KARTA_API_TOKEN: ${KARTA_API_TOKEN:?KARTA_API_TOKEN must be set in .env}
       KARTA_INTERNAL_TOKEN: ${KARTA_INTERNAL_TOKEN:?KARTA_INTERNAL_TOKEN must be set in .env}

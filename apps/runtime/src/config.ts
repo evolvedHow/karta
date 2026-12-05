@@ -8,8 +8,8 @@ export interface RuntimeConfig {
   port: number;
   /** Shared secret expected in `X-Karta-Internal-Token`. */
   internalToken: string;
-  /** Fallback Marga base URL when a request omits one. */
-  margaBaseUrl: string;
+  /** Fallback Marg base URL when a request omits one. */
+  margBaseUrl: string;
 }
 
 /**
@@ -32,6 +32,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig 
     host: "127.0.0.1",
     port,
     internalToken,
-    margaBaseUrl: (env.KARTA_MARGA_URL ?? "http://127.0.0.1:8010/v1").replace(/\/+$/, ""),
+    margBaseUrl: (env.KARTA_MARG_URL ?? env.KARTA_MARGA_URL ?? "http://127.0.0.1:8010/v1").replace(/\/+$/, ""),
   };
 }

@@ -28,8 +28,8 @@ def test_load_settings_rejects_unknown_queue_backend() -> None:
 
 def test_load_settings_strips_trailing_slashes() -> None:
     """Service URLs are normalized before use."""
-    settings = load_settings({**REQUIRED_ENV, "KARTA_MARGA_URL": "http://127.0.0.1:8010/v1///"})
-    assert settings.marga_base_url == "http://127.0.0.1:8010/v1"
+    settings = load_settings({**REQUIRED_ENV, "KARTA_MARG_URL": "http://127.0.0.1:8010/v1///"})
+    assert settings.marg_base_url == "http://127.0.0.1:8010/v1"
 
 
 def test_agent_event_requires_positive_sequence_and_tenant() -> None:

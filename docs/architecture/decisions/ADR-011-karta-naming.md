@@ -17,8 +17,8 @@ deployment manifests.
   distribution and import module, config and data directories, `KARTA_*`
   environment variables and the worker-env vault context.
 - "Agent OS" in the imported specification is read as "kartā".
-- A new repository, `~/codebox/karta`, holds the platform.
-- `~/codebox/sutracoder` is frozen at tag `sutracoder-v1-final`, remains as a
+- A new repository, `~/codebox/claritypath/karta`, holds the platform.
+- `~/codebox/claritypath/sutracoder` is frozen at tag `sutracoder-v1-final`, remains as a
   reference, is not shipped and receives no further changes.
 
 ## Consequences
