@@ -93,6 +93,15 @@ def test_write_edit_search_and_truncate(repo: Path) -> None:
         space.edit("bin/run.sh", "o", "0")
 
 
+def test_hidden_home_folders_are_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A folder such as ~/.config is full of other tools' tokens."""
+    (tmp_path / ".config" / "nvim").mkdir(parents=True)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    with pytest.raises(KartaError, match="hidden home"):
+        check_workspace(tmp_path / ".config")
+    assert check_workspace(tmp_path / ".config" / "nvim")
+
+
 def test_dangerous_workspaces_are_refused(tmp_path: Path, repo: Path) -> None:
     """The root, home and karta's own directories are not workspaces."""
     for path in ("/", str(Path.home()), str(Path.home().parent), str(tmp_path / "missing")):

@@ -40,7 +40,7 @@ def _service() -> Any:
 
 
 def _dump(value: Any) -> None:
-    print(json.dumps(value, indent=2, ensure_ascii=False))
+    print(clean(json.dumps(value, indent=2, ensure_ascii=False)))
 
 
 def cmd_run(args: argparse.Namespace) -> int:

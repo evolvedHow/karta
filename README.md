@@ -83,7 +83,8 @@ network itself.
 
 - Paths are confined to the workspace, including through symlinks.
 - `.git`, `.ssh`, `.env*`, keys and other credential files are off limits.
-- `/`, your home directory and karta's own folders cannot be workspaces.
+- `/`, your home directory, its hidden folders (`~/.config`, …) and karta's own
+  folders cannot be workspaces.
 - The API binds loopback, requires a token and checks the `Host` header. For
   remote access put a TLS reverse proxy in front.
 

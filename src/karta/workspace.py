@@ -96,6 +96,9 @@ def check_workspace(
         raise KartaError(
             "workspace_unsafe", f"Refusing to use {root}: pick a project directory, not your home"
         )
+    if root.parent == home and root.name.startswith("."):
+        # ~/.config, ~/.local and friends hold tokens for other tools.
+        raise KartaError("workspace_unsafe", f"Refusing to use a hidden home folder: {root}")
     if any(part.lower() in BLOCKED_DIRS for part in root.parts):
         raise KartaError("workspace_unsafe", f"Refusing to use a protected directory: {root}")
     for guarded in (item.resolve() for item in protected):
