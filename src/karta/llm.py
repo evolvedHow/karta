@@ -66,6 +66,7 @@ def redact(message: str) -> str:
 
 
 _WRAPPER = re.compile(r"^(?:<tool_call>|```(?:json)?)\s*(.*?)\s*(?:</tool_call>|```)$", re.DOTALL)
+_LEADING = re.compile(r"\s*<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
 _PREFIXES = ("{", "<tool_call>", "```json")
 
 
@@ -126,6 +127,44 @@ def ends_with_call(text: str, names: frozenset[str]) -> bool:
     body = text.rstrip().removesuffix("```").removesuffix("</tool_call>").rstrip()
     start = body.rfind('{"name"')
     return start > 0 and textual_call(body[start:], names) is not None
+
+
+def prompted_messages(
+    messages: list[dict[str, Any]], tools: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Express tools and tool history as plain text for templates without tool support.
+
+    Args:
+        messages (list[dict[str, Any]]): Conversation in the native tool format.
+        tools (list[dict[str, Any]]): Tool definitions.
+
+    Returns:
+        list[dict[str, Any]]: Equivalent system, user and assistant messages.
+
+    """
+    guide = (
+        "You can act on files only through these tools:\n"
+        + "\n".join(json.dumps(tool["function"]) for tool in tools)
+        + "\nTo use one, reply with only this and nothing else:\n"
+        '<tool_call>{"name": "tool_name", "arguments": {}}</tool_call>\n'
+        "You then receive the result. Describing a change does not make it. "
+        "Answer in plain text only when the work is done."
+    )
+    converted: list[dict[str, Any]] = []
+    if not messages or messages[0]["role"] != "system":
+        messages = [{"role": "system", "content": ""}, *messages]
+    for message in messages:
+        role, content = message["role"], message.get("content") or ""
+        if role == "system":
+            content = f"{content}\n{guide}"
+        elif role == "tool":
+            role, content = "user", f"<tool_response>\n{content}\n</tool_response>"
+        for call in message.get("tool_calls") or []:
+            function = call["function"]
+            body = {"name": function["name"], "arguments": json.loads(function["arguments"])}
+            content += f"<tool_call>{json.dumps(body)}</tool_call>"
+        converted.append({"role": role, "content": content})
+    return converted
 
 
 def pick_model(listing: list[dict[str, Any]]) -> str | None:
@@ -203,6 +242,7 @@ class LLMClient:
         self.base_url = base_url
         self.model = model
         self.max_tokens = max_tokens
+        self._native: bool | None = None
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._http = httpx.Client(headers=headers, timeout=httpx.Timeout(300.0, connect=5.0))
 
@@ -277,6 +317,21 @@ class LLMClient:
         )
         return bool(reply.tool_calls)
 
+    def native_tools(self) -> bool:
+        """Return False only when llama.cpp says the chat template cannot take tools."""
+        if self._native is None:
+            try:
+                response = self._http.get(
+                    f"{self.base_url.removesuffix('/v1')}/props",
+                    params={"model": self.model},
+                    timeout=30.0,
+                )
+                caps = response.json()["chat_template_caps"]
+                self._native = caps.get("supports_tools") is not False
+            except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+                self._native = True
+        return self._native
+
     def close(self) -> None:
         """Close pooled connections."""
         self._http.close()
@@ -311,8 +366,10 @@ class LLMClient:
             "stream": True,
             "stream_options": {"include_usage": True},
         }
-        if tools:
+        if tools and self.native_tools():
             body["tools"] = tools
+        elif tools:
+            body["messages"] = prompted_messages(messages, tools)
         if self.max_tokens:
             body["max_tokens"] = self.max_tokens
         names = frozenset(tool["function"]["name"] for tool in tools)
@@ -375,7 +432,12 @@ class LLMClient:
                 raise KartaError("llm_error", "Model endpoint sent an invalid stream", 502) from exc
             reply.tool_calls = [calls[index] for index in sorted(calls)]
             if held:
-                recovered = None if reply.tool_calls else textual_call(reply.text, names)
+                candidate = reply.text
+                # We asked a prompted model for tags, so an opening tagged call is
+                # intentional; whatever it narrates afterwards has not happened.
+                if not self.native_tools() and (leading := _LEADING.match(candidate)):
+                    candidate = leading.group(1)
+                recovered = None if reply.tool_calls else textual_call(candidate, names)
                 if recovered:
                     reply.text = ""
                     reply.tool_calls = [recovered]

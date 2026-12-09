@@ -176,3 +176,45 @@ def test_prose_ending_in_a_call_is_nudged_not_executed(
     run(service, repo)
     assert not (repo / "n.txt").exists()
     assert "not run" in model.requests[1]["messages"][-1]["content"]
+
+
+def test_templates_without_tools_are_prompted(
+    service: Service, model: FakeModel, repo: Path
+) -> None:
+    """Tools move into the prompt and history becomes plain text."""
+    service.llm()._native = False
+    call = (
+        '<tool_call>{"name": "write_file", "arguments": {"path": "p", "content": "x"}}</tool_call>'
+    )
+    model.replies = [text_reply(call), text_reply("done")]
+    assert run(service, repo)["status"] == "completed"
+    assert (repo / "p").read_text(encoding="utf-8") == "x"
+    sent = model.requests[1]
+    assert "tools" not in sent
+    assert "write_file" in sent["messages"][0]["content"]
+    assert [m["role"] for m in sent["messages"]] == ["system", "user", "assistant", "user"]
+    assert "<tool_response>" in sent["messages"][-1]["content"]
+
+
+def test_leading_tagged_call_runs_only_for_prompted_models(
+    service: Service, model: FakeModel, repo: Path
+) -> None:
+    """Trailing narration is dropped in prompted mode and never executed otherwise."""
+    call = (
+        '<tool_call>{"name": "write_file", "arguments": {"path": "q", "content": "x"}}</tool_call>'
+    )
+    model.replies = [text_reply(f"{call}\nI have written it."), text_reply("done")]
+    run(service, repo)
+    assert not (repo / "q").exists()
+    service.llm()._native = False
+    model.replies = [text_reply(f"{call}\nI have written it."), text_reply("done")]
+    assert run(service, repo)["result"] == "done"
+    assert (repo / "q").exists()
+
+
+def test_doctor_probe_gets_the_tool_guide_when_prompted(service: Service, model: FakeModel) -> None:
+    """The probe has no system message of its own, so one is added."""
+    service.llm()._native = False
+    model.replies = [text_reply('<tool_call>{"name": "ping", "arguments": {}}</tool_call>')]
+    assert service.llm().supports_tools()
+    assert "ping" in model.requests[0]["messages"][0]["content"]

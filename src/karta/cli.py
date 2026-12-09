@@ -45,6 +45,8 @@ def _dump(value: Any) -> None:
 
 def cmd_run(args: argparse.Namespace) -> int:
     """Run one task in this process, streaming the answer."""
+    from .tools import WRITE_TOOLS
+
     prompt = sys.stdin.read() if args.prompt == "-" else args.prompt
     if not prompt.strip():
         print("karta: the prompt is empty", file=sys.stderr)
@@ -59,11 +61,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     task = service.submit(project["id"], prompt, args.profile, read_only=args.read_only, start=True)
     streaming = not args.json
     at_line_start = True
-    used_tools = False
+    used_tools = changed = False
 
     def show(event_type: str, payload: dict[str, Any]) -> None:
-        nonlocal at_line_start, used_tools
+        nonlocal at_line_start, used_tools, changed
         used_tools = used_tools or event_type == "tool.started"
+        if event_type == "tool.completed" and payload["tool_name"] in WRITE_TOOLS:
+            changed = changed or not payload["is_error"]
         if event_type == "message.delta" and streaming:
             text = clean(payload["delta"])
             if text:
@@ -88,9 +92,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         _dump(finished)
     elif finished["status"] == "failed":
         print(f"karta: task failed: {clean(finished['error'] or '')}", file=sys.stderr)
-    if not used_tools and finished["status"] == "completed":
-        print("karta: note: no tools were used and no files changed", file=sys.stderr)
-        print("karta: run `karta doctor` to check tool support", file=sys.stderr)
+    if not changed and not args.read_only and not args.json:
+        print("karta: no files were changed", file=sys.stderr)
+        if not used_tools:
+            print("karta: no tools were used; `karta doctor` checks support", file=sys.stderr)
     service.close()
     return 0 if finished["status"] == "completed" else 1
 
@@ -124,7 +129,8 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     print(f"endpoint {llm.base_url}")
     print(f"model    {llm.model}")
     usable = llm.supports_tools()
-    print(f"tools    {'ok' if usable else 'NOT SUPPORTED'}")
+    mode = "ok" if llm.native_tools() else "ok (prompted; a tool-capable model works better)"
+    print(f"tools    {mode if usable else 'NOT SUPPORTED'}")
     if not usable:
         print(f"karta: {NO_TOOLS_HINT}", file=sys.stderr)
     service.close()

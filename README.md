@@ -27,8 +27,10 @@ git diff              # review what changed
 [Marg](https://github.com/claritypath-us/marg) (`:8010`), llama.cpp (`:8080`)
 and Ollama (`:11434`) on this machine.
 
-**The model must support tool calling.** `karta doctor` tells you. A llama.cpp
-model whose chat template lacks tools will describe edits without making them.
+**Models.** `karta doctor` checks that yours can call tools. If a llama.cpp chat
+template has no tool support, kartā describes the tools in the prompt instead;
+a model with native tool calling is more reliable. `karta run` reports when no
+file was changed, whatever the model claims.
 
 ## Configure
 
