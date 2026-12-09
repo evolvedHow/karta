@@ -15,13 +15,9 @@
   document's title says "Agent OS"; read that as kartā (`requirements/adoption.md`).
 - `requirements/recursive-learn.md` is a separate contract, not a dependency to
   reimplement inside the platform (ADR-012).
-- Work milestone by milestone as required by §27 of the spec. Each milestone
-  must compile, run and have tests before the next begins.
-- **Only Milestone 0 is authorised now.** Do not implement the web UI, tenancy,
-  billing or additional agent profiles until the compatibility spike meets its
-  exit criteria.
-- Never invent Pi SDK or OpenLIT APIs. Pin versions first, inspect the pinned
-  source, then write adapters and integration tests against what actually exists.
+- `docs/architecture/decisions/ADR-013-single-python-package.md` describes the
+  current stack and overrides the specification where they differ.
+- Keep it lean: justify any new runtime dependency or service in an ADR.
 - Record deviations in `docs/architecture/decisions/`. Never weaken tenant
   isolation or sandboxing to make a test pass.
 - If direction is ambiguous, incomplete or missing, stop and ask for a more
@@ -29,43 +25,32 @@
 
 ## Stack and boundaries
 
-- **Python 3.11+ / FastAPI / Pydantic / uv / Ruff** owns the control plane,
-  worker and platform packages. Use Google-style docstrings with parameter types
-  and return definitions. Do not generate `requirements.txt`.
-- **TypeScript** owns the Pi runtime adapter and runtime-specific adapters.
-  Use JSDoc for components, hooks and utility functions. Enforce strict typing;
-  never use `any`.
-- **React 19+ / TypeScript / Vite / Tailwind / npm** owns the web application.
-  Mobile-first, 375 / 768 / 1024 breakpoints, 44×44px minimum touch targets.
-- **Exception to the codebox frontend default:** the web app is served by the
-  kartā deployment, not GitHub Pages. Do not add a `gh-pages` deploy script or a
-  repository-relative `base` path.
-- Python and TypeScript communicate through documented HTTP APIs and event
-  schemas, never shared internal code.
-- Start as a modular monolith. Do not split every logical module into a network
-  service. No Kubernetes.
+- **Python 3.11+ / FastAPI / Pydantic / uv / Ruff**, one package in `src/karta/`.
+  Google-style docstrings with parameter types and returns. No `requirements.txt`.
+- State and queue are SQLite (`store.py`); every query takes `tenant_id`.
+- The agent reaches the filesystem only through `workspace.py`. Treat its tests
+  as release blockers.
+- Test with `uv run pytest` and `uv run ruff check .`; `karta doctor` checks a model.
+- No Kubernetes.
+- A future web app is served by the kartā deployment, not GitHub Pages: no
+  `gh-pages` deploy script or repository-relative `base` path.
 
 ## External repository boundaries
 
-- **Marg** lives at `~/codebox/claritypath/marg` and is separately versioned. The local
-  checkout is on `main` at `Phase 6 final` and currently has uncommitted changes
-  plus an untracked `marg.toml`. Never modify, reset or commit that tree without
-  explicit instruction. Changes to gateway behaviour must be designed with its
-  upstream history preserved, not silently forked.
-- Marg is Apache-2.0 with a `NOTICE` file. Preserve licence and attribution
-  notices, identify modified files and maintain `THIRD_PARTY_NOTICES.md`.
+- **Marg** lives at `~/codebox/claritypath/marg` and is separately versioned.
+  Never modify it from here without explicit instruction. kartā calls it over
+  HTTP only and also works without it.
 - **sutracoder** at `~/codebox/claritypath/sutracoder`, tag `sutracoder-v1-final`, is a frozen
   reference. It is not shipped and receives no changes. Design knowledge is
   ported through `docs/architecture/carry-over-from-sutracoder.md`, not by
   reusing its Go packages.
-- LiteLLM is optional and only behind a Marg adapter. Marg remains the policy
-  authority; do not let two components make conflicting model decisions.
+- Do not add provider routing or policy here; that belongs in Marg.
 
 ## Secrets
 
-- Credentials come from the environment first, then the worker-env vault using
-  context `karta` with fallback to the shared default context.
-- `VAULT_URL` and `VAULT_TOKEN` come from the environment or `~/docker/stack/.env`.
+- The model key comes from `KARTA_LLM_API_KEY`, else vault context `karta`
+  (no fallback to other contexts). `VAULT_URL` and `VAULT_TOKEN` come from the
+  environment or `~/docker/stack/.env`.
 - Never commit secrets, secret CSVs or real values in `.env.example`. Never write
   credentials into this file or any documentation. Reference their location only.
 - Do not send provider or MCP credentials to the model, log them, or embed them
@@ -75,7 +60,7 @@
 
 - The schema-1 JSONL contract in `requirements/recursive-learn.md` is preserved
   by a downstream event consumer (ADR-012). Do not add a JSONL emitter to the
-  platform or the Pi runtime.
+  platform.
 - Emit structured, tenant-scoped task and tool events with sequence numbers and
   correlation IDs; the consumer derives the legacy record from those events.
 

@@ -1,145 +1,125 @@
-"""Shared fixtures for the kartā control-plane test suite."""
+"""Shared fixtures: a scripted OpenAI-compatible server and isolated settings."""
 
 from __future__ import annotations
 
+import json
+import threading
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
-from karta.api import create_app
+
 from karta.config import Settings, load_settings
-from karta.db import create_db_engine, run_migrations
-from karta.events import AgentEvent, EventType
-from karta.models import ExecutionRequest, ExecutionResult, UsageSummary
-from karta.queue import InMemoryTaskQueue
-from sqlalchemy.engine import Engine
+from karta.llm import LLMClient
+from karta.service import Service
 
 
-class FakeRuntime:
-    """Deterministic stand-in for the TypeScript Pi runtime."""
+def text_reply(text: str) -> list[dict[str, Any]]:
+    """Return stream chunks for a final answer."""
+    return [
+        {"choices": [{"delta": {"content": text[:3]}}]},
+        {"choices": [{"delta": {"content": text[3:]}, "finish_reason": "stop"}]},
+        {"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 5}},
+    ]
+
+
+def tool_reply(name: str, arguments: dict[str, Any] | str) -> list[dict[str, Any]]:
+    """Return stream chunks for one tool call, with arguments split in two."""
+    raw = arguments if isinstance(arguments, str) else json.dumps(arguments)
+    first = {"index": 0, "id": "c1", "function": {"name": name, "arguments": raw[:5]}}
+    rest = {"index": 0, "function": {"arguments": raw[5:]}}
+    return [
+        {"choices": [{"delta": {"tool_calls": [first]}}]},
+        {"choices": [{"delta": {"tool_calls": [rest]}, "finish_reason": "tool_calls"}]},
+    ]
+
+
+class FakeModel:
+    """HTTP server that plays back queued replies and records requests."""
 
     def __init__(self) -> None:
-        """Initialise an empty request log."""
-        self.requests: list[ExecutionRequest] = []
+        """Start listening on a free loopback port."""
+        self.replies: list[Any] = []
+        self.requests: list[dict[str, Any]] = []
+        model = self
 
-    def health(self) -> bool:
-        """Report readiness."""
-        return True
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args: object) -> None:
+                pass
 
-    def execute(self, request: ExecutionRequest) -> ExecutionResult:
-        """Return a canned successful execution with two normalized events."""
-        self.requests.append(request)
-        base = {
-            "tenant_id": request.tenant_id,
-            "task_id": request.task_id,
-            "session_id": request.session_id,
-            "correlation_id": request.correlation_id,
-        }
-        events = [
-            AgentEvent(
-                **base,
-                sequence=1,
-                event_type=EventType.MESSAGE_DELTA,
-                payload={"delta": "done"},
-            ),
-            AgentEvent(
-                **base,
-                sequence=2,
-                event_type=EventType.MESSAGE_COMPLETE,
-                payload={},
-            ),
-        ]
-        return ExecutionResult(
-            task_id=request.task_id,
-            status="completed",
-            final_text="done",
-            stop_reason="stop",
-            events=events,
-            usage=UsageSummary(input_tokens=10, output_tokens=5, total_tokens=15),
-            error=None,
-        )
+            def _send(self, status: int, body: bytes) -> None:
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self) -> None:  # noqa: N802
+                self._send(200, json.dumps({"data": [{"id": "fake-model"}]}).encode())
+
+            def do_POST(self) -> None:  # noqa: N802
+                length = int(self.headers["Content-Length"])
+                model.requests.append(json.loads(self.rfile.read(length)))
+                reply = model.replies.pop(0) if model.replies else text_reply("done")
+                if isinstance(reply, tuple):
+                    self._send(reply[0], reply[1].encode())
+                    return
+                frames = "".join(f"data: {json.dumps(chunk)}\n\n" for chunk in reply)
+                self._send(200, (frames + "data: [DONE]\n\n").encode())
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def close(self) -> None:
-        """No resources to release."""
+        """Stop the server."""
+        self.server.shutdown()
+        self.server.server_close()
 
 
 @pytest.fixture()
-def test_settings() -> Settings:
-    """Return isolated settings with an in-memory queue and a fixed token."""
-    return load_settings(
-        {
-            "KARTA_DATABASE_URL": "sqlite:///:memory:",
-            "KARTA_QUEUE_BACKEND": "memory",
-            "KARTA_API_TOKEN": "test-api-token",
-            "KARTA_INTERNAL_TOKEN": "test-internal-token",
-            "KARTA_TENANT_ID": "tenant-a",
-            "KARTA_RUNTIME_URL": "http://127.0.0.1:8101",
-        }
-    )
+def model() -> Iterator[FakeModel]:
+    """Yield a scripted model server."""
+    fake = FakeModel()
+    yield fake
+    fake.close()
 
 
 @pytest.fixture()
-def engine(test_settings: Settings) -> Engine:
-    """Create an in-memory SQLAlchemy engine."""
-    created = create_db_engine(test_settings)
-    migrations = Path(__file__).resolve().parents[1] / "migrations"
-    run_migrations(created, migrations)
+def env(tmp_path: Path, model: FakeModel, monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Return an isolated environment, also applied to the process."""
+    values = {
+        "KARTA_CONFIG_DIR": str(tmp_path / "config"),
+        "KARTA_DATA_DIR": str(tmp_path / "data"),
+        "KARTA_LLM_URL": model.url,
+        "KARTA_MODEL": "fake-model",
+        "KARTA_API_TOKEN": "test-token",
+        "KARTA_LLM_API_KEY": "model-key",
+    }
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    return values
+
+
+@pytest.fixture()
+def settings(env: dict[str, str]) -> Settings:
+    """Return settings for the isolated environment."""
+    return load_settings(env)
+
+
+@pytest.fixture()
+def service(settings: Settings) -> Iterator[Service]:
+    """Yield a service wired to the fake model."""
+    created = Service(settings, LLMClient(settings.llm_url or "", "fake-model"))
     yield created
-    created.dispose()
+    created.close()
 
 
 @pytest.fixture()
-def queue() -> InMemoryTaskQueue:
-    """Create an isolated in-memory task queue."""
-    return InMemoryTaskQueue()
-
-
-@pytest.fixture()
-def fake_runtime() -> FakeRuntime:
-    """Create a deterministic runtime client."""
-    return FakeRuntime()
-
-
-@pytest.fixture()
-def auth_headers() -> dict[str, str]:
-    """Return valid authorization headers for tenant A."""
-    return {"Authorization": "Bearer test-api-token"}
-
-
-@pytest.fixture()
-def workspace(tmp_path: Path) -> Path:
-    """Create a local test repository workspace."""
-    directory = tmp_path / "test-repo"
+def repo(tmp_path: Path) -> Path:
+    """Create a small workspace."""
+    directory = tmp_path / "repo"
     directory.mkdir()
-    (directory / "README.md").write_text("initial", encoding="utf-8")
+    (directory / "README.md").write_text("initial\n", encoding="utf-8")
     return directory
-
-
-@pytest.fixture()
-def client(
-    test_settings: Settings,
-    engine: Engine,
-    queue: InMemoryTaskQueue,
-    fake_runtime: FakeRuntime,
-) -> Any:
-    """Create a test client wired to isolated control-plane resources."""
-    app = create_app(test_settings, engine=engine, queue=queue, runtime=fake_runtime)
-    with TestClient(app) as test_client:
-        yield test_client
-
-
-@pytest.fixture()
-def other_client(
-    test_settings: Settings,
-    engine: Engine,
-    queue: InMemoryTaskQueue,
-    fake_runtime: FakeRuntime,
-) -> Any:
-    """Create a second API instance whose token belongs to a different tenant."""
-    settings = test_settings.__class__(
-        **{**test_settings.__dict__, "tenant_id": "tenant-b"}
-    )
-    app = create_app(settings, engine=engine, queue=queue, runtime=fake_runtime)
-    with TestClient(app) as test_client:
-        yield test_client
